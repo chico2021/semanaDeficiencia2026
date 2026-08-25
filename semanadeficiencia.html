@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Trilha da Inclusão — Semana da Pessoa com Deficiência</title>
+<meta name="description" content="Jogo interativo sobre inclusão e acessibilidade para a Semana da Pessoa com Deficiência." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1E1B2E;
+    --bg-deep:#151322;
+    --panel:#2A2542;
+    --panel-hi:#352E54;
+    --teal:#3FBFAE;
+    --teal-dim:#2C8B7E;
+    --amber:#F2A541;
+    --coral:#EF6461;
+    --text:#F5F1E8;
+    --text-muted:#C9C3DB;
+    --line:#463D6B;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% -10%, #2E2650 0%, transparent 55%),
+      radial-gradient(circle at 90% 0%, #23345A 0%, transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Work Sans', system-ui, sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces', Georgia, serif;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    line-height:1.1;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace; letter-spacing:0.02em;}
+  a{color:var(--amber);}
+  button{font-family:inherit;}
+  :focus-visible{outline:3px solid var(--amber); outline-offset:3px; border-radius:6px;}
+
+  .app{max-width:920px; margin:0 auto; padding:28px 20px 90px;}
+
+  /* ---------- Header / Trail ---------- */
+  header.topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:16px; margin-bottom:26px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand .mark{
+    width:40px;height:40px;border-radius:12px;
+    background:linear-gradient(135deg,var(--teal),var(--amber));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif; font-weight:900; font-size:20px; color:#151322;
+    flex:none;
+  }
+  .brand .name{font-size:15px; color:var(--text-muted);}
+  .brand .name strong{color:var(--text); display:block; font-family:'Fraunces',serif; font-size:19px; font-weight:700;}
+
+  .a11y-controls{display:flex; gap:8px;}
+  .a11y-btn{
+    background:var(--panel); border:1px solid var(--line); color:var(--text-muted);
+    border-radius:10px; padding:8px 12px; font-size:13px; cursor:pointer;
+  }
+  .a11y-btn[aria-pressed="true"]{background:var(--teal); color:#0C2C28; border-color:var(--teal); font-weight:600;}
+
+  .trail{
+    display:flex; align-items:center; gap:0; margin:8px 0 34px;
+    overflow-x:auto; padding:10px 4px;
+  }
+  .trail-node{
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    flex:none; width:78px; position:relative;
+  }
+  .trail-node .dot{
+    width:38px;height:38px;border-radius:50%;
+    background:var(--panel); border:2px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px; color:var(--text-muted); z-index:2;
+  }
+  .trail-node .lbl{font-size:11px; color:var(--text-muted); text-align:center;}
+  .trail-node.done .dot{background:var(--teal-dim); border-color:var(--teal); color:#fff;}
+  .trail-node.current .dot{background:var(--amber); border-color:var(--amber); color:#151322; box-shadow:0 0 0 5px rgba(242,165,65,0.18);}
+  .trail-node.current .lbl{color:var(--text); font-weight:600;}
+  .trail-line{
+    height:2px; flex:1; background:var(--line); margin-top:-24px; min-width:20px;
+  }
+  .trail-line.done{background:var(--teal-dim);}
+
+  /* ---------- Panels ---------- */
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:32px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--amber); margin:0 0 10px;
+  }
+  h1.title{font-size:clamp(28px,4vw,40px); margin:0 0 14px;}
+  h2.title{font-size:clamp(22px,3vw,28px); margin:0 0 10px;}
+  p.lead{color:var(--text-muted); font-size:16px; max-width:60ch;}
+
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--amber); color:#241705; border:none;
+    padding:13px 22px; border-radius:12px; font-weight:600; font-size:15px;
+    cursor:pointer; transition:transform .12s ease;
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn.secondary{background:transparent; color:var(--text); border:1px solid var(--line);}
+  .btn.teal{background:var(--teal); color:#0C2C28;}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none;}
+  .btn-row{display:flex; gap:12px; flex-wrap:wrap; margin-top:22px;}
+
+  .card-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin:20px 0;}
+  .stat-card{background:var(--bg-deep); border:1px solid var(--line); border-radius:12px; padding:16px;}
+  .stat-card .n{font-family:'Fraunces',serif; font-size:26px; font-weight:700; color:var(--amber);}
+  .stat-card .l{font-size:12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; margin-top:4px;}
+
+  .insight{
+    margin-top:24px; padding:18px 20px; border-radius:14px;
+    background:var(--bg-deep); border-left:4px solid var(--teal);
+  }
+  .insight .k{font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--teal); margin-bottom:6px;}
+  .insight p{margin:0; color:var(--text); font-size:15px;}
+
+  .clue-box{
+    background:var(--bg-deep); border:1px dashed var(--line); border-radius:14px;
+    padding:24px; text-align:center; margin:20px 0; min-height:90px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .clue-box p{font-size:18px; margin:0;}
+  .dpad{display:grid; grid-template-columns:repeat(3,64px); grid-template-rows:repeat(2,56px); gap:8px; justify-content:center; margin:20px auto;}
+  .dpad button{background:var(--panel-hi); border:1px solid var(--line); color:var(--text); border-radius:10px; font-size:20px; cursor:pointer;}
+  .dpad button:hover{background:var(--teal); color:#0C2C28;}
+  .dpad .up{grid-column:2; grid-row:1;}
+  .dpad .left{grid-column:1; grid-row:2;}
+  .dpad .down{grid-column:2; grid-row:2;}
+  .dpad .right{grid-column:3; grid-row:2;}
+
+  .option-list{display:flex; flex-direction:column; gap:10px; margin:20px 0;}
+  .opt{
+    text-align:left; background:var(--bg-deep); border:1px solid var(--line); color:var(--text);
+    padding:14px 16px; border-radius:12px; cursor:pointer; font-size:15px;
+  }
+  .opt:hover{border-color:var(--teal);}
+  .opt.correct{border-color:var(--teal); background:rgba(63,191,174,0.12);}
+  .opt.wrong{border-color:var(--coral); background:rgba(239,100,97,0.12);}
+  .opt:disabled{cursor:default;}
+
+  .target-zone{position:relative; height:220px; background:var(--bg-deep); border:1px solid var(--line); border-radius:14px; margin:20px 0; overflow:hidden;}
+  .target{
+    position:absolute; width:56px; height:56px; border-radius:50%;
+    background:var(--coral); border:none; color:#fff; font-size:20px; cursor:pointer;
+  }
+  .target.assisted{width:96px; height:96px; background:var(--teal);}
+
+  .scramble{font-size:19px; line-height:1.7; background:var(--bg-deep); border:1px solid var(--line); border-radius:14px; padding:20px; margin:18px 0;}
+  .timer{font-family:'IBM Plex Mono',monospace; color:var(--amber); font-size:14px;}
+
+  footer.credit{margin-top:40px; text-align:center; color:var(--text-muted); font-size:13px;}
+
+  .badge-row{display:flex; gap:14px; flex-wrap:wrap; margin:20px 0;}
+  .badge{background:var(--bg-deep); border:1px solid var(--line); border-radius:14px; padding:16px 18px; flex:1; min-width:150px;}
+  .badge .ico{font-size:22px;}
+  .badge .t{font-weight:600; margin-top:6px;}
+  .badge .d{font-size:13px; color:var(--text-muted); margin-top:2px;}
+
+  .reduce-motion *{animation:none !important; transition:none !important;}
+  .large-text{font-size:1.18em;}
+
+  @media(max-width:560px){
+    .panel{padding:22px;}
+    .dpad{grid-template-columns:repeat(3,52px); grid-template-rows:repeat(2,48px);}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+/* ============================================================
+   TRILHA DA INCLUSÃO — jogo educativo sobre acessibilidade
+   Vanilla JS, sem dependências, pronto para GitHub Pages/Vercel
+   ============================================================ */
+
+const STAGES = [
+  {id:'intro', label:'Início', icon:'🏁'},
+  {id:'blind', label:'Trilha às Cegas', icon:'🦯'},
+  {id:'deaf', label:'Legendas', icon:'👂'},
+  {id:'motor', label:'Mira Precisa', icon:'✋'},
+  {id:'dyslexia', label:'Leitura', icon:'📖'},
+  {id:'quiz', label:'Quiz', icon:'🧠'},
+  {id:'end', label:'Diploma', icon:'🏆'},
+];
+
+const state = {
+  screen:'intro',
+  name:'',
+  settings:{ reduceMotion:false, largeText:false },
+  results:{ blindMoves:null, deafScore:0, motorHits:0, motorTotal:0, dyslexiaScore:0, quizScore:0, quizTotal:0 },
+};
+
+function stageIndex(id){ return STAGES.findIndex(s=>s.id===id); }
+
+function setScreen(id){
+  state.screen = id;
+  render();
+  window.scrollTo({top:0, behavior: state.settings.reduceMotion ? 'auto':'smooth'});
+}
+
+/* ---------------- Trail (signature progress element) ---------------- */
+function renderTrail(){
+  const current = stageIndex(state.screen);
+  let html = '<nav class="trail" aria-label="Progresso na trilha">';
+  STAGES.forEach((s,i)=>{
+    const done = i < current;
+    const isCurrent = i === current;
+    html += `<div class="trail-node ${done?'done':''} ${isCurrent?'current':''}">
+      <div class="dot" aria-hidden="true">${done?'✓':s.icon}</div>
+      <div class="lbl">${s.label}</div>
+    </div>`;
+    if(i < STAGES.length-1){
+      html += `<div class="trail-line ${done?'done':''}"></div>`;
+    }
+  });
+  html += '</nav>';
+  return html;
+}
+
+function renderHeader(){
+  return `
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">TI</div>
+      <div class="name"><strong>Trilha da Inclusão</strong>Semana da Pessoa com Deficiência</div>
+    </div>
+    <div class="a11y-controls">
+      <button class="a11y-btn" id="btn-motion" aria-pressed="${state.settings.reduceMotion}" title="Reduzir movimento">Reduzir animações</button>
+      <button class="a11y-btn" id="btn-text" aria-pressed="${state.settings.largeText}" title="Aumentar texto">Texto grande</button>
+    </div>
+  </header>`;
+}
+
+/* ---------------- Screens ---------------- */
+
+function screenIntro(){
+  return `
+  <div class="panel">
+    <p class="eyebrow">Jogo interativo · 6 etapas · ~12 minutos</p>
+    <h1 class="title">Bem-vindo(a) à Trilha da Inclusão</h1>
+    <p class="lead">Nesta trilha você vai viver, por alguns minutos, pequenos recortes do que é navegar o mundo com diferentes deficiências — e vai aprender o que realmente ajuda a tornar os espaços mais acessíveis. Não existe "perder": o objetivo é sentir, refletir e aprender.</p>
+    <div class="card-grid">
+      <div class="stat-card"><div class="n">5</div><div class="l">Desafios de empatia</div></div>
+      <div class="stat-card"><div class="n">1</div><div class="l">Quiz final</div></div>
+      <div class="stat-card"><div class="n">∞</div><div class="l">Reflexões pra levar</div></div>
+    </div>
+    <label style="display:block;margin-top:22px;font-size:14px;color:var(--text-muted);">
+      Como podemos te chamar? (opcional)
+      <input id="name-input" type="text" placeholder="Seu nome" maxlength="30"
+        style="display:block;margin-top:8px;width:100%;max-width:320px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg-deep);color:var(--text);font-size:15px;">
+    </label>
+    <div class="btn-row">
+      <button class="btn" id="start-btn">Começar a trilha →</button>
+    </div>
+  </div>`;
+}
+
+/* --- Stage 1: Blind navigation (grid, no visual, warmer/colder clues) --- */
+const blindGame = { size:5, player:{x:0,y:0}, goal:{x:4,y:4}, moves:0, lastDist:null, path:[], finished:false };
+function resetBlindGame(){
+  blindGame.player = {x:0,y:0};
+  blindGame.goal = {x:4,y:4};
+  blindGame.moves = 0;
+  blindGame.lastDist = dist(blindGame.player, blindGame.goal);
+  blindGame.path = [{...blindGame.player}];
+  blindGame.finished = false;
+}
+function dist(a,b){ return Math.abs(a.x-b.x)+Math.abs(a.y-b.y); }
+
+function screenBlind(){
+  if(blindGame.moves===0 && blindGame.path.length<=1 && blindGame.lastDist===null) resetBlindGame();
+  const clue = blindClueText();
+  return `
+  <div class="panel">
+    <p class="eyebrow">Desafio 1 de 5 · Deficiência visual</p>
+    <h2 class="title">Trilha às Cegas</h2>
+    <p class="lead">Imagine que você está numa sala desconhecida e precisa encontrar a porta de saída, guiando-se apenas por pistas sonoras — sem enxergar o caminho. Use as setas para se mover. A cada passo, uma pista te diz se você está "esquentando" ou "esfriando".</p>
+    <div class="clue-box" role="status" aria-live="polite"><p>${clue}</p></div>
+    <div class="dpad" role="group" aria-label="Controles de movimento">
+      <button class="up" aria-label="Mover para cima" data-dir="up">↑</button>
+      <button class="left" aria-label="Mover para esquerda" data-dir="left">←</button>
+      <button class="down" aria-label="Mover para baixo" data-dir="down">↓</button>
+      <button class="right" aria-label="Mover para direita" data-dir="right">→</button>
+    </div>
+    <p class="mono" style="color:var(--text-muted);">Passos dados: ${blindGame.moves}</p>
+    ${blindGame.finished ? blindFinishedBlock() : ''}
+    <div class="btn-row">
+      <button class="btn secondary" id="skip-blind">Pular etapa</button>
+    </div>
+  </div>`;
+}
+function blindClueText(){
+  if(blindGame.finished) return 'Você chegou à porta! 🎉 Veja o caminho percorrido abaixo.';
+  const d = dist(blindGame.player, blindGame.goal);
+  if(blindGame.moves===0) return 'Você entra na sala. Tudo está escuro. Ao longe, ouve um som fraco vindo de algum lugar. Mova-se para procurá-lo.';
+  if(d===0) return 'O som está bem alto — você chegou!';
+  if(blindGame.lastDist===null) return 'Ouça com atenção e mova-se.';
+  if(d < blindGame.lastDist) return 'O som ficou mais forte. Você está esquentando. 🔥';
+  if(d > blindGame.lastDist) return 'O som ficou mais fraco. Você está esfriando. ❄️';
+  return 'O som continua igual. Tente outra direção.';
+}
+function moveBlind(dir){
+  if(blindGame.finished) return;
+  const p = blindGame.player;
+  const prevDist = dist(p, blindGame.goal);
+  const next = {...p};
+  if(dir==='up') next.y = Math.max(0, p.y-1);
+  if(dir==='down') next.y = Math.min(blindGame.size-1, p.y+1);
+  if(dir==='left') next.x = Math.max(0, p.x-1);
+  if(dir==='right') next.x = Math.min(blindGame.size-1, p.x+1);
+  blindGame.lastDist = prevDist;
+  blindGame.player = next;
+  blindGame.moves++;
+  blindGame.path.push({...next});
+  if(next.x===blindGame.goal.x && next.y===blindGame.goal.y){
+    blindGame.finished = true;
+    state.results.blindMoves = blindGame.moves;
+  }
+  render();
+}
+function blindFinishedBlock(){
+  const grid = renderMiniGrid();
+  return `
+  <div class="insight">
+    <div class="k">Agora você pode ver</div>
+    <p>Esse é o caminho que você percorreu apenas com pistas sonoras — algo parecido com o que pessoas cegas fazem todos os dias com bengala, piso tátil e leitores de tela. Recursos como <strong>audiodescrição</strong>, <strong>piso podotátil</strong> e <strong>leitores de tela</strong> transformam "esquentando/esfriando" em informação clara e confiável.</p>
+  </div>
+  ${grid}
+  <div class="btn-row">
+    <button class="btn" id="next-from-blind">Continuar →</button>
+  </div>`;
+}
+function renderMiniGrid(){
+  const {size} = blindGame;
+  const visited = new Set(blindGame.path.map(p=>`${p.x},${p.y}`));
+  let cells = '';
+  for(let y=0;y<size;y++){
+    for(let x=0;x<size;x++){
+      const isGoal = x===blindGame.goal.x && y===blindGame.goal.y;
+      const isStart = x===0 && y===0;
+      const isVisited = visited.has(`${x},${y}`);
+      let bg = 'var(--bg-deep)';
+      if(isVisited) bg = 'var(--panel-hi)';
+      if(isGoal) bg = 'var(--amber)';
+      if(isStart) bg = 'var(--teal-dim)';
+      cells += `<div style="width:100%;aspect-ratio:1;background:${bg};border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;">${isGoal?'🚪':isStart?'🏁':''}</div>`;
+    }
+  }
+  return `<div class="mono" style="margin-top:18px;font-size:12px;color:var(--text-muted);">Mapa percorrido:</div>
+  <div style="display:grid;grid-template-columns:repeat(${size},1fr);gap:6px;max-width:280px;margin-top:8px;">${cells}</div>`;
+}
+
+/* --- Stage 2: Captioning / deaf awareness --- */
+const deafRounds = [
+  {
+    scene:'Uma cena silenciada mostra uma cozinha vazia. De repente, todos os personagens olham assustados para a porta.',
+    options:[
+      {t:'[a porta se abre com um estrondo, um cachorro late ao longe]', correct:true},
+      {t:'(silêncio na cena)', correct:false},
+      {t:'[música alegre tocando]', correct:false},
+    ],
+    tip:'Legendas descritivas informam sons importantes da cena, não só falas — é isso que faz uma pessoa surda entender o "porquê" da reação dos personagens.'
+  },
+  {
+    scene:'Dois amigos conversam em um café. Um deles ri muito e o outro parece confuso.',
+    options:[
+      {t:'[toca uma campainha ao fundo]', correct:false},
+      {t:'AMIGO 1: "Você não vai acreditar no que aconteceu ontem!" (rindo)', correct:true},
+      {t:'(sem legendas)', correct:false},
+    ],
+    tip:'Além de sons ambiente, boas legendas identificam quem fala e o tom da fala — essencial para acompanhar diálogos.'
+  },
+  {
+    scene:'Uma sala de aula. O professor está de costas escrevendo na lousa e todos os alunos, de repente, olham para a janela.',
+    options:[
+      {t:'[sirene de ambulância passa na rua]', correct:true},
+      {t:'PROFESSOR: "Prestem atenção."', correct:false},
+      {t:'[risos na plateia]', correct:false},
+    ],
+    tip:'Sem uma legenda que descreva o som externo, quem é surdo perde o motivo da distração da turma — a informação sonora é contexto, não só "extra".'
+  },
+];
+let deafState = {round:0, answered:false, correct:0};
+function resetDeaf(){ deafState = {round:0, answered:false, correct:0}; }
+
+function screenDeaf(){
+  if(deafState.round===0 && !deafState.answered && deafState.correct===0 && !deafState._touched) { resetDeaf(); deafState._touched=true; }
+  if(deafState.round >= deafRounds.length){
+    state.results.deafScore = deafState.correct;
+    return `
+    <div class="panel">
+      <p class="eyebrow">Desafio 2 de 5 · Deficiência auditiva</p>
+      <h2 class="title">Legendas concluídas</h2>
+      <p class="lead">Você acertou ${deafState.correct} de ${deafRounds.length} legendas.</p>
+      <div class="insight">
+        <div class="k">Agora você sabe</div>
+        <p>Legendas para pessoas surdas (chamadas de "legendas descritivas" ou closed captions) precisam narrar sons, música e quem fala — não só transcrever diálogos. É diferente de legenda de tradução!</p>
+      </div>
+      <div class="btn-row"><button class="btn" id="next-from-deaf">Continuar →</button></div>
+    </div>`;
+  }
+  const r = deafRounds[deafState.round];
+  return `
+  <div class="panel">
+    <p class="eyebrow">Desafio 2 de 5 · Deficiência auditiva · Rodada ${deafState.round+1}/${deafRounds.length}</p>
+    <h2 class="title">Escolha a legenda certa</h2>
+    <p class="lead">O som está desligado. Leia a cena e escolha a legenda que melhor descreve o que está acontecendo — como faria um bom legendador.</p>
+    <div class="clue-box"><p>${r.scene}</p></div>
+    <div class="option-list" id="deaf-options">
+      ${r.options.map((o,i)=>`<button class="opt" data-i="${i}">${o.t}</button>`).join('')}
+    </div>
+  </div>`;
+}
+function answerDeaf(i){
+  const r = deafRounds[deafState.round];
+  const opts = document.querySelectorAll('#deaf-options .opt');
+  opts.forEach((btn,idx)=>{
+    btn.disabled = true;
+    if(r.options[idx].correct) btn.classList.add('correct');
+    else if(idx===i) btn.classList.add('wrong');
+  });
+  if(r.options[i].correct) deafState.correct++;
+  setTimeout(()=>{
+    const tipHtml = `<div class="insight"><div class="k">Por quê</div><p>${r.tip}</p></div>
+      <div class="btn-row"><button class="btn" id="deaf-next-round">Próxima cena →</button></div>`;
+    document.getElementById('deaf-options').insertAdjacentHTML('afterend', tipHtml);
+    document.getElementById('deaf-next-round').onclick = ()=>{ deafState.round++; render(); };
+  }, 250);
+}
+
+/* --- Stage 3: Motor precision --- */
+let motorState = {round:0, total:6, hits:0, active:false, timeoutId:null};
+function resetMotor(){ motorState = {round:0, total:6, hits:0, active:false, timeoutId:null}; }
+
+function screenMotor(){
+  if(motorState.round===0 && !motorState.active && motorState.hits===0 && !motorState._touched){ resetMotor(); motorState._touched=true; }
+  if(motorState.round >= motorState.total){
+    state.results.motorHits = motorState.hits;
+    state.results.motorTotal = motorState.total;
+    return `
+    <div class="panel">
+      <p class="eyebrow">Desafio 3 de 5 · Deficiência motora</p>
+      <h2 class="title">Mira concluída</h2>
+      <p class="lead">Você acertou ${motorState.hits} de ${motorState.total} alvos que se moviam sozinhos, simulando um tremor.</p>
+      <div class="insight">
+        <div class="k">Agora você sabe</div>
+        <p>Para muitas pessoas com deficiência motora, botões pequenos e que exigem precisão são uma barreira diária. Alvos maiores, tempo sem pressa e navegação por teclado ou switch (interruptor adaptado) tornam a interface acessível de verdade.</p>
+      </div>
+      <div class="btn-row"><button class="btn" id="next-from-motor">Continuar →</button></div>
+    </div>`;
+  }
+  return `
+  <div class="panel">
+    <p class="eyebrow">Desafio 3 de 5 · Deficiência motora · Alvo ${motorState.round+1}/${motorState.total}</p>
+    <h2 class="title">Mira Precisa</h2>
+    <p class="lead">Clique no alvo antes que o tempo acabe. Ele treme como se sua mão tivesse um tremor leve — comum em diversas condições motoras.</p>
+    <div class="target-zone" id="target-zone">
+      <div class="mono" style="position:absolute;top:8px;left:12px;color:var(--text-muted);font-size:12px;">Acertos: ${motorState.hits}/${motorState.round}</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn secondary" id="skip-motor">Pular etapa</button>
+    </div>
+  </div>`;
+}
+function spawnTarget(){
+  const zone = document.getElementById('target-zone');
+  if(!zone) return;
+  motorState.active = true;
+  const w = zone.clientWidth - 60, h = zone.clientHeight - 60;
+  const btn = document.createElement('button');
+  btn.className = 'target';
+  btn.setAttribute('aria-label','Alvo');
+  const baseX = Math.random()*w, baseY = Math.random()*h;
+  btn.style.left = baseX+'px';
+  btn.style.top = baseY+'px';
+  zone.appendChild(btn);
+  let jitter = null;
+  if(!state.settings.reduceMotion){
+    jitter = setInterval(()=>{
+      const jx = baseX + (Math.random()*24-12);
+      const jy = baseY + (Math.random()*24-12);
+      btn.style.left = Math.max(0,Math.min(w,jx))+'px';
+      btn.style.top = Math.max(0,Math.min(h,jy))+'px';
+    }, 350);
+  }
+  const timeout = setTimeout(()=>{ finishTargetRound(false, btn, jitter); }, 2200);
+  btn.onclick = ()=>{ clearTimeout(timeout); finishTargetRound(true, btn, jitter); };
+}
+function finishTargetRound(hit, btn, jitter){
+  if(jitter) clearInterval(jitter);
+  if(btn && btn.parentNode) btn.parentNode.removeChild(btn);
+  if(hit) motorState.hits++;
+  motorState.round++;
+  motorState.active = false;
+  render();
+}
+
+/* --- Stage 4: Dyslexia reading simulation --- */
+function scramble(word){
+  if(word.length<=3) return word;
+  const first=word[0], last=word[word.length-1];
+  const mid=word.slice(1,-1).split('');
+  for(let i=mid.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [mid[i],mid[j]]=[mid[j],mid[i]];
+  }
+  return first+mid.join('')+last;
+}
+function scrambleText(text){
+  return text.split(' ').map(w=>{
+    const clean = w.replace(/[.,!?]/g,'');
+    const punct = w.slice(clean.length);
+    return scramble(clean)+punct;
+  }).join(' ');
+}
+const dyslexiaRounds = [
+  {
+    text:'A escola organizou uma feira de acessibilidade com jogos, palestras e oficinas abertas para toda a comunidade.',
+    q:'O que a escola organizou?',
+    options:['Uma feira de acessibilidade', 'Uma prova surpresa', 'Um jogo de futebol'],
+    correct:0,
+  },
+  {
+    text:'Cada pessoa aprende de um jeito diferente e isso não tem nenhuma relação com inteligência ou esforço.',
+    q:'Segundo o texto, aprender de forma diferente está relacionado a quê?',
+    options:['Falta de esforço', 'Nada relacionado a inteligência ou esforço', 'Preguiça'],
+    correct:1,
+  },
+];
+let dysState = {round:0, correct:0, revealed:false, scrambled:''};
+function resetDys(){ dysState = {round:0, correct:0, revealed:false, scrambled: scrambleText(dyslexiaRounds[0].text)}; }
+
+function screenDyslexia(){
+  if(!dysState.scrambled) resetDys();
+  if(dysState.round >= dyslexiaRounds.length){
+    state.results.dyslexiaScore = dysState.correct;
+    return `
+    <div class="panel">
+      <p class="eyebrow">Desafio 4 de 5 · Dislexia</p>
+      <h2 class="title">Leitura concluída</h2>
+      <p class="lead">Você acertou ${dysState.correct} de ${dyslexiaRounds.length} perguntas lendo textos embaralhados.</p>
+      <div class="insight">
+        <div class="k">Agora você sabe</div>
+        <p>Pessoas com dislexia frequentemente descrevem a leitura como um esforço parecido com o que você acabou de sentir. Fontes específicas, tempo extra em provas e paciência fazem toda a diferença — dislexia não tem relação com inteligência.</p>
+      </div>
+      <div class="btn-row"><button class="btn" id="next-from-dys">Continuar →</button></div>
+    </div>`;
+  }
+  const r = dyslexiaRounds[dysState.round];
+  return `
+  <div class="panel">
+    <p class="eyebrow">Desafio 4 de 5 · Dislexia · Texto ${dysState.round+1}/${dyslexiaRounds.length}</p>
+    <h2 class="title">Leitura Embaralhada</h2>
+    <p class="lead">Leia o texto abaixo — as letras do meio de cada palavra foram embaralhadas, como algumas pessoas com dislexia podem perceber o texto.</p>
+    <div class="scramble">${dysState.scrambled}</div>
+    <h3 style="margin-top:26px;font-size:17px;">${r.q}</h3>
+    <div class="option-list" id="dys-options">
+      ${r.options.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}
+    </div>
+  </div>`;
+}
+function answerDys(i){
+  const r = dyslexiaRounds[dysState.round];
+  const opts = document.querySelectorAll('#dys-options .opt');
+  opts.forEach((btn,idx)=>{
+    btn.disabled = true;
+    if(idx===r.correct) btn.classList.add('correct');
+    else if(idx===i) btn.classList.add('wrong');
+  });
+  if(i===r.correct) dysState.correct++;
+  setTimeout(()=>{
+    const nextIdx = dysState.round+1;
+    const html = `<div class="btn-row"><button class="btn" id="dys-next">Continuar →</button></div>`;
+    document.getElementById('dys-options').insertAdjacentHTML('afterend', html);
+    document.getElementById('dys-next').onclick = ()=>{
+      dysState.round++;
+      if(dyslexiaRounds[dysState.round]) dysState.scrambled = scrambleText(dyslexiaRounds[dysState.round].text);
+      render();
+    };
+  }, 250);
+}
+
+/* --- Stage 5: Quiz --- */
+const quizQuestions = [
+  {q:'O que significa a sigla LBI?', options:['Lei Brasileira de Inclusão','Lista de Benefícios Individuais','Lei de Benefícios Institucionais'], correct:0,
+   tip:'A Lei Brasileira de Inclusão (Lei 13.146/2015), também chamada Estatuto da Pessoa com Deficiência, garante direitos e acessibilidade em todos os espaços.'},
+  {q:'Qual é a forma mais respeitosa de se referir a alguém com deficiência?', options:['"Portador de deficiência"','"Pessoa com deficiência"','"Deficiente"'], correct:1,
+   tip:'"Pessoa com deficiência" coloca a pessoa antes da condição — é o termo recomendado pela LBI e por movimentos de pessoas com deficiência.'},
+  {q:'O que é "acessibilidade atitudinal"?', options:['Rampas e elevadores','Atitudes e comportamentos inclusivos, sem preconceito ou pena','Legendas em vídeos'], correct:1,
+   tip:'Além de estrutura física (rampas), tecnologia (leitores de tela) e comunicação (Libras, legendas), a acessibilidade atitudinal trata de como tratamos as pessoas — sem infantilizar ou sentir pena.'},
+  {q:'Devo empurrar a cadeira de rodas de alguém sem perguntar, se estou com pressa?', options:['Sim, é mais rápido ajudar assim','Não, sempre pergunte antes de tocar na cadeira ou ajudar','Só se for ladeira'], correct:1,
+   tip:'A cadeira de rodas é uma extensão do corpo da pessoa. Sempre pergunte antes de empurrar, seja para respeitar a autonomia dela.'},
+  {q:'O que é Libras?', options:['Um alfabeto para cegos','A Língua Brasileira de Sinais, língua oficial da comunidade surda no Brasil','Um tipo de legenda automática'], correct:1,
+   tip:'Libras é reconhecida por lei desde 2002 como meio legal de comunicação da comunidade surda brasileira — é uma língua completa, com gramática própria.'},
+  {q:'Qual símbolo representa oficialmente "acessibilidade" em espaços públicos?', options:['Um coração','Uma pessoa em cadeira de rodas estilizada (Símbolo Internacional de Acesso)','Uma estrela'], correct:1,
+   tip:'O Símbolo Internacional de Acesso indica rotas, banheiros e vagas acessíveis — mas acessibilidade vai muito além dele, incluindo deficiências não visíveis.'},
+];
+let quizState = {i:0, correct:0, answered:false};
+function resetQuiz(){ quizState = {i:0, correct:0, answered:false}; }
+
+function screenQuiz(){
+  if(quizState.i===0 && !quizState.answered && quizState.correct===0 && !quizState._touched){ resetQuiz(); quizState._touched = true; }
+  if(quizState.i >= quizQuestions.length){
+    state.results.quizScore = quizState.correct;
+    state.results.quizTotal = quizQuestions.length;
+    return `
+    <div class="panel">
+      <p class="eyebrow">Desafio 5 de 5 · Quiz</p>
+      <h2 class="title">Quiz concluído!</h2>
+      <p class="lead">Você acertou ${quizState.correct} de ${quizQuestions.length} perguntas sobre inclusão e acessibilidade.</p>
+      <div class="btn-row"><button class="btn" id="next-from-quiz">Ver meu diploma →</button></div>
+    </div>`;
+  }
+  const q = quizQuestions[quizState.i];
+  return `
+  <div class="panel">
+    <p class="eyebrow">Desafio 5 de 5 · Quiz de inclusão · Pergunta ${quizState.i+1}/${quizQuestions.length}</p>
+    <h2 class="title">${q.q}</h2>
+    <div class="option-list" id="quiz-options">
+      ${q.options.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}
+    </div>
+  </div>`;
+}
+function answerQuiz(i){
+  const q = quizQuestions[quizState.i];
+  const opts = document.querySelectorAll('#quiz-options .opt');
+  opts.forEach((btn,idx)=>{
+    btn.disabled = true;
+    if(idx===q.correct) btn.classList.add('correct');
+    else if(idx===i) btn.classList.add('wrong');
+  });
+  if(i===q.correct) quizState.correct++;
+  setTimeout(()=>{
+    const html = `<div class="insight"><div class="k">Explicação</div><p>${q.tip}</p></div>
+      <div class="btn-row"><button class="btn" id="quiz-next">Próxima →</button></div>`;
+    document.getElementById('quiz-options').insertAdjacentHTML('afterend', html);
+    document.getElementById('quiz-next').onclick = ()=>{ quizState.i++; render(); };
+  }, 250);
+}
+
+/* --- Final: Certificate --- */
+function screenEnd(){
+  const r = state.results;
+  const name = state.name && state.name.trim() ? state.name.trim() : 'Participante';
+  const today = new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'long', year:'numeric'});
+  return `
+  <div class="panel">
+    <p class="eyebrow">Trilha concluída</p>
+    <h1 class="title">Parabéns, ${escapeHtml(name)}! 🏆</h1>
+    <p class="lead">Você percorreu a Trilha da Inclusão e viveu, mesmo que por pouco tempo, recortes de diferentes experiências. Isso é o começo da empatia — o próximo passo é levar esse olhar pra sua rotina.</p>
+
+    <div class="badge-row">
+      <div class="badge"><div class="ico">🦯</div><div class="t">Trilha às Cegas</div><div class="d">${r.blindMoves ? r.blindMoves+' passos até a saída' : 'Etapa pulada'}</div></div>
+      <div class="badge"><div class="ico">👂</div><div class="t">Legendas</div><div class="d">${r.deafScore}/${deafRounds.length} cenas corretas</div></div>
+      <div class="badge"><div class="ico">✋</div><div class="t">Mira Precisa</div><div class="d">${r.motorHits}/${r.motorTotal||motorState.total} alvos</div></div>
+      <div class="badge"><div class="ico">📖</div><div class="t">Leitura</div><div class="d">${r.dyslexiaScore}/${dyslexiaRounds.length} respostas</div></div>
+      <div class="badge"><div class="ico">🧠</div><div class="t">Quiz</div><div class="d">${r.quizScore}/${r.quizTotal||quizQuestions.length} acertos</div></div>
+    </div>
+
+    <div id="certificate" style="margin-top:26px;background:var(--bg-deep);border:2px solid var(--amber);border-radius:16px;padding:32px;text-align:center;">
+      <p class="mono" style="color:var(--amber);letter-spacing:.15em;text-transform:uppercase;font-size:12px;">Diploma de participação</p>
+      <h2 class="title" style="margin-top:10px;">Trilha da Inclusão</h2>
+      <p style="margin-top:6px;color:var(--text-muted);">Certificamos que</p>
+      <p class="display" style="font-size:26px;margin:8px 0;">${escapeHtml(name)}</p>
+      <p style="color:var(--text-muted);">percorreu a trilha de empatia e acessibilidade da Semana da Pessoa com Deficiência, acertando ${r.quizScore}/${r.quizTotal||quizQuestions.length} no quiz de inclusão.</p>
+      <p class="mono" style="margin-top:14px;color:var(--text-muted);font-size:12px;">${today}</p>
+    </div>
+
+    <div class="insight" style="margin-top:26px;">
+      <div class="k">Para levar consigo</div>
+      <p>Acessibilidade não é sobre "ajudar coitadinhos" — é sobre remover barreiras que a sociedade construiu. Pergunte antes de ajudar, use a linguagem que a pessoa prefere, e lembre-se: nem toda deficiência é visível.</p>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn" id="print-btn">🖨️ Imprimir diploma</button>
+      <button class="btn secondary" id="restart-btn">Refazer a trilha</button>
+    </div>
+  </div>`;
+}
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------------- Render dispatch ---------------- */
+function screenBody(){
+  switch(state.screen){
+    case 'intro': return screenIntro();
+    case 'blind': return screenBlind();
+    case 'deaf': return screenDeaf();
+    case 'motor': return screenMotor();
+    case 'dyslexia': return screenDyslexia();
+    case 'quiz': return screenQuiz();
+    case 'end': return screenEnd();
+    default: return screenIntro();
+  }
+}
+
+function render(){
+  const app = document.getElementById('app');
+  const showTrail = state.screen !== 'intro';
+  app.innerHTML = `
+    ${renderHeader()}
+    ${showTrail ? renderTrail() : ''}
+    ${screenBody()}
+    <footer class="credit">Feito para a Semana da Pessoa com Deficiência · Trilha da Inclusão</footer>
+  `;
+  document.body.classList.toggle('reduce-motion', state.settings.reduceMotion);
+  document.body.classList.toggle('large-text', state.settings.largeText);
+  attachEvents();
+}
+
+function attachEvents(){
+  const motionBtn = document.getElementById('btn-motion');
+  if(motionBtn) motionBtn.onclick = ()=>{ state.settings.reduceMotion = !state.settings.reduceMotion; render(); };
+  const textBtn = document.getElementById('btn-text');
+  if(textBtn) textBtn.onclick = ()=>{ state.settings.largeText = !state.settings.largeText; render(); };
+
+  const startBtn = document.getElementById('start-btn');
+  if(startBtn) startBtn.onclick = ()=>{
+    const input = document.getElementById('name-input');
+    state.name = input ? input.value : '';
+    resetBlindGame();
+    setScreen('blind');
+  };
+
+  document.querySelectorAll('.dpad button').forEach(b=>{
+    b.onclick = ()=> moveBlind(b.dataset.dir);
+  });
+  const nextFromBlind = document.getElementById('next-from-blind');
+  if(nextFromBlind) nextFromBlind.onclick = ()=>{ resetDeaf(); deafState._touched=true; setScreen('deaf'); };
+  const skipBlind = document.getElementById('skip-blind');
+  if(skipBlind) skipBlind.onclick = ()=>{ resetDeaf(); deafState._touched=true; setScreen('deaf'); };
+
+  document.querySelectorAll('#deaf-options .opt').forEach(b=>{
+    b.onclick = ()=> answerDeaf(parseInt(b.dataset.i));
+  });
+  const nextFromDeaf = document.getElementById('next-from-deaf');
+  if(nextFromDeaf) nextFromDeaf.onclick = ()=>{ resetMotor(); motorState._touched=true; setScreen('motor'); };
+
+  const zone = document.getElementById('target-zone');
+  if(zone && !motorState.active && motorState.round < motorState.total){
+    setTimeout(spawnTarget, 400);
+  }
+  const nextFromMotor = document.getElementById('next-from-motor');
+  if(nextFromMotor) nextFromMotor.onclick = ()=>{ resetDys(); setScreen('dyslexia'); };
+  const skipMotor = document.getElementById('skip-motor');
+  if(skipMotor) skipMotor.onclick = ()=>{ resetDys(); setScreen('dyslexia'); };
+
+  document.querySelectorAll('#dys-options .opt').forEach(b=>{
+    b.onclick = ()=> answerDys(parseInt(b.dataset.i));
+  });
+  const nextFromDys = document.getElementById('next-from-dys');
+  if(nextFromDys) nextFromDys.onclick = ()=>{ resetQuiz(); quizState._touched=true; setScreen('quiz'); };
+
+  document.querySelectorAll('#quiz-options .opt').forEach(b=>{
+    b.onclick = ()=> answerQuiz(parseInt(b.dataset.i));
+  });
+  const nextFromQuiz = document.getElementById('next-from-quiz');
+  if(nextFromQuiz) nextFromQuiz.onclick = ()=> setScreen('end');
+
+  const printBtn = document.getElementById('print-btn');
+  if(printBtn) printBtn.onclick = ()=> window.print();
+  const restartBtn = document.getElementById('restart-btn');
+  if(restartBtn) restartBtn.onclick = ()=>{
+    state.results = { blindMoves:null, deafScore:0, motorHits:0, motorTotal:0, dyslexiaScore:0, quizScore:0, quizTotal:0 };
+    resetBlindGame(); resetDeaf(); resetMotor(); resetDys(); resetQuiz();
+    setScreen('intro');
+  };
+}
+
+render();
+</script>
+</body>
+</html>
